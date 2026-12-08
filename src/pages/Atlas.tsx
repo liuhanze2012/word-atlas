@@ -1,6 +1,5 @@
 import { Grid3x3, List, Search, Sparkles, X } from "lucide-react";
-import { Galaxy } from "../galaxy/Galaxy";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useAtlas } from "../atlas/context";
 import type { WordRef } from "../atlas/types";
 import { morphFrom } from "../lib/motion";
@@ -8,8 +7,10 @@ import { go, openWord, type Route } from "../lib/router";
 import { isMastered } from "../store/srs";
 import { useStore } from "../store/store";
 import { Illustration } from "../ui/Illustration";
-import { searchAtlas } from "../ui/Palette";
+import { isChinese, matchSense, searchAtlas } from "../lib/search";
 import { Speak } from "../ui/Speak";
+
+const Galaxy = lazy(() => import("../galaxy/Galaxy").then((m) => ({ default: m.Galaxy })));
 
 type Status = "all" | "new" | "learning" | "mastered" | "saved";
 const STATUS: [Status, string][] = [
@@ -39,6 +40,7 @@ export function AtlasPage({
   const cards = useStore((s) => s.progress.cards);
   const bookmarks = useStore((s) => s.progress.bookmarks);
   const [q, setQ] = useState(route.q ?? "");
+  const deferredQ = useDeferredValue(q);
   const [status, setStatus] = useState<Status>("all");
   const [view, setViewState] = useState<View>(() =>
     route.view === "galaxy" || route.view === "list" || route.view === "grid"
@@ -77,7 +79,7 @@ export function AtlasPage({
     const saved = new Set(bookmarks);
     const ti = topic ? atlas.topics.findIndex((t) => t[0] === topic) : -1;
     const li = level ? atlas.cefr.indexOf(level) : -1;
-    const base = q.trim() ? searchAtlas(atlas, q, 5000) : atlas.words;
+    const base = deferredQ.trim() ? searchAtlas(atlas, deferredQ, 5000) : atlas.words;
     return base.filter((w) => {
       if (ti >= 0 && w.topic !== ti) return false;
       if (li >= 0 && w.cefr !== li) return false;
@@ -88,7 +90,7 @@ export function AtlasPage({
       if (status === "saved") return saved.has(w.id);
       return true;
     });
-  }, [atlas, q, topic, level, status, cards, bookmarks]);
+  }, [atlas, deferredQ, topic, level, status, cards, bookmarks]);
 
   const setFilter = (patch: Partial<Extract<Route, { page: "atlas" }>>) =>
     go({ page: "atlas", topic, level, view: route.view, ...patch }, null, true);
@@ -150,7 +152,7 @@ export function AtlasPage({
                 </button>
               ))}
             </div>
-            <div className="chips chips-scroll" role="group" aria-label="主题">
+            <div className="chips" role="group" aria-label="主题">
               <button
                 className={`chip-btn ${!topic ? "is-on" : ""}`}
                 onClick={() => setFilter({ topic: undefined })}
@@ -225,16 +227,18 @@ export function AtlasPage({
       </div>
 
       {view === "galaxy" ? (
-        <Galaxy mode="full" focus={q.trim() ? list[0]?.id : null} />
+        <Suspense fallback={<div className="galaxy galaxy-full" aria-busy="true" />}>
+          <Galaxy mode="full" focus={deferredQ.trim() ? list[0]?.id : null} />
+        </Suspense>
       ) : list.length === 0 ? (
         <div className="empty">
           <img src={`${import.meta.env.BASE_URL}brand/empty.webp`} alt="" />
           <p>这片星域还没有词。换个筛选条件试试。</p>
         </div>
       ) : view === "grid" ? (
-        <VirtualGrid items={list} cards={cards} />
+        <VirtualGrid items={list} cards={cards} query={deferredQ} />
       ) : (
-        <VirtualList items={list} cards={cards} />
+        <VirtualList items={list} cards={cards} query={deferredQ} />
       )}
     </div>
   );
@@ -289,12 +293,20 @@ function useWidth(ref: React.RefObject<HTMLDivElement | null>) {
   return w;
 }
 
+/** The gloss under a headword: whichever sense the Chinese query hit, else the first. */
+function glossFor(w: WordRef, query: string) {
+  const term = query.trim();
+  return term && isChinese(term) ? (matchSense(w, term)?.sense ?? w.zh) : w.zh;
+}
+
 function VirtualGrid({
   items,
   cards,
+  query,
 }: {
   items: WordRef[];
   cards: Record<string, { s: number; st: number }>;
+  query: string;
 }) {
   const atlas = useAtlas();
   const box = useRef<HTMLDivElement>(null);
@@ -346,7 +358,7 @@ function VirtualGrid({
               <span className={`tile-lv lv-${atlas.cefr[w.cefr]}`}>
                 {atlas.cefr[w.cefr]}
               </span>
-              <span className="tile-zh">{w.zh}</span>
+              <span className="tile-zh">{glossFor(w, query)}</span>
             </span>
           </button>,
         );
@@ -361,9 +373,11 @@ function VirtualGrid({
 function VirtualList({
   items,
   cards,
+  query,
 }: {
   items: WordRef[];
   cards: Record<string, { s: number; st: number }>;
+  query: string;
 }) {
   const atlas = useAtlas();
   const accent = useStore((s) => s.settings.accent);
@@ -394,7 +408,7 @@ function VirtualList({
               {w.word}
             </span>
             <span className="row-ipa ipa">{w.ipa}</span>
-            <span className="row-zh">{w.zh}</span>
+            <span className="row-zh">{glossFor(w, query)}</span>
             <span
               className={`row-dot ${card ? (card.st === 2 && card.s >= 21 ? "is-mastered" : "is-learning") : ""}`}
             />
