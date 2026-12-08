@@ -10,20 +10,16 @@
 
 [**Try Word Atlas ↗**](https://0xlei.tech/words/)　 /　 [48-second film](docs/assets/launch.mp4)　 /　 [Get the dataset](data/)　 /　 [简体中文](README.md)
 
+[![CI](https://img.shields.io/github/actions/workflow/status/designfuchen/word-atlas/check.yml?branch=main&label=CI&style=flat-square)](https://github.com/designfuchen/word-atlas/actions/workflows/check.yml)
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-17283B?style=flat-square)](LICENSE)
 [![Dataset: CC BY 4.0](https://img.shields.io/badge/Dataset-CC_BY_4.0-AD5038?style=flat-square)](CONTENT_LICENSE.md)
+[![GitHub Discussions](https://img.shields.io/badge/GitHub-Discussions-4B6382?style=flat-square&logo=github)](https://github.com/designfuchen/word-atlas/discussions)
 
 <br>
 
-**The Word Atlas iOS app beta is open and free: [api.billswise.cn/app](https://api.billswise.cn/app/)**
+**The Word Atlas iOS app (词光) is now on the App Store, free: [Download on the App Store](https://apps.apple.com/app/id6827459612)**
 
 [![Follow @yangleiocx3](https://img.shields.io/badge/Follow_me-@yangleiocx3-000000?style=for-the-badge&logo=x&logoColor=white)](https://x.com/yangleiocx3)
-
-### Buy me a coffee
-
-This project is open source and free, and I have put a lot of my own money and time into it. If it helps you, you can buy me a coffee.
-
-<table><tr><td align="center"><img src="docs/assets/sponsor/wechatpay.png" width="240" alt="WeChat Pay QR code"><br>WeChat Pay</td><td align="center"><img src="docs/assets/sponsor/alipay.png" width="240" alt="Alipay QR code"><br>Alipay</td></tr></table>
 
 </div>
 
@@ -33,7 +29,7 @@ Word Atlas is an illustrated IELTS vocabulary app for Chinese-speaking learners.
 
 > **Version scope:** This repository contains the open-source foundation of Word Atlas and its dataset. The hosted website evolves separately and may have different features. The code and dataset here remain available under their respective MIT and CC BY 4.0 licenses.
 
-[Preview](#preview) · [Learning loop](#learning-loop) · [Quick start](#quick-start) · [Open dataset](#open-dataset) · [Contributing](#contributing)
+[Preview](#preview) · [Learning loop](#learning-loop) · [Quick start](#quick-start) · [Open dataset](#open-dataset) · [Community showcase](#community-showcase) · [Contributing](#contributing)
 
 ## Preview
 
@@ -78,7 +74,7 @@ Explore 19 topic groups, rotate and zoom the galaxy, and select a star to open i
 
 **Local first.** Visited entries and media can be cached for offline use. Export a progress backup before moving to another device.
 
-Listen to a sample: **abandon** — [UK](public/atlas/audio/uk/abandon.mp3) · [US](public/atlas/audio/us/abandon.mp3) · [Example](public/atlas/audio/ex/abandon.mp3).
+Listen to a sample: **abandon** — [UK](https://0xlei.tech/words/atlas/audio/uk/abandon.mp3) · [US](https://0xlei.tech/words/atlas/audio/us/abandon.mp3) · [Example](https://0xlei.tech/words/atlas/audio/ex/abandon.mp3).
 
 ## Quick start
 
@@ -94,12 +90,17 @@ npm run dev
 Open **http://localhost:5188**.
 
 ```bash
-npm test             # Unit tests
+npm test             # Frontend unit tests
+npm run test:py      # Python packaging script unit tests
 npm run check:atlas  # Dataset and media validation
 npm run build        # Production build in dist/
 ```
 
 For a subpath deployment: `ATLAS_BASE=/words/ npm run build`. See the [deployment guide](docs/deployment.md).
+
+> **Local troubleshooting:**
+> - **Port `5188` already in use:** Vite runs with `strictPort: true`. Free port `5188` or launch on another port with `npx vite --port 5189`.
+> - **IPv6 / bind address:** Use `npx vite --host ::` on IPv6 networks; if you have private `.local/` media, bind loopback-only with `npx vite --host 127.0.0.1`.
 
 **Stack:** React 19 · TypeScript · Vite · ts-fsrs · WebGL2
 
@@ -128,21 +129,34 @@ Text and illustrations were generated for this project using AI; speech was synt
 
 [Generation pipeline](docs/pipeline.md) · [Learning model](docs/learning-model.md) · [Scripts](scripts/atlas/)
 
+## Community showcase
+
+Community projects built with Word Atlas code or its open dataset:
+
+| Project | Description | Links |
+| :--- | :--- | :--- |
+| **英语星空 (English Starry Sky)** | Middle-school English vocabulary learning site (PEP curriculum) | [GitHub](https://github.com/wenchester8-droid/english-starry-sky) · [Live site ↗](https://gjenglish.com) |
+| **Word Atlas Russian Edition** | Community-maintained adaptation for Russian-speaking learners | [GitHub](https://github.com/ivkiwi/word-atlas) |
+
+Built something on top of Word Atlas? Share it in [GitHub Discussions](https://github.com/designfuchen/word-atlas/discussions)!
+
 ## Contributing
 
 Please include the **word ID, reproduction steps and expected result** when reporting a problem. For vocabulary corrections, reliable dictionary references are welcome.
 
 - [Report an issue](https://github.com/designfuchen/word-atlas/issues/new/choose)
-- [Contribution guide](CONTRIBUTING.md)
-- [Security policy](SECURITY.md)
+- [GitHub Discussions](https://github.com/designfuchen/word-atlas/discussions)
+- [Contribution guide](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md) · [Security policy](SECURITY.md)
 
 ## License
 
 | Scope | License |
 | :--- | :--- |
 | Application code | [MIT](LICENSE) |
-| Vocabulary text, illustrations and word recordings | [CC BY 4.0](CONTENT_LICENSE.md); credit “Word Atlas contributors（词光）” |
+| Vocabulary text, illustrations, audio recordings and UI SFX (`public/sfx/`) | [CC BY 4.0](CONTENT_LICENSE.md); credit “Word Atlas contributors（词光）” |
 | Dependencies and fonts | Their respective licenses |
+
+For academic or curriculum citations, see [CITATION.cff](CITATION.cff).
 
 ---
 
